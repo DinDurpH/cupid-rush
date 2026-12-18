@@ -1,8 +1,9 @@
-local speed = 200
+local speed = 400
 local WIDTH = 800
 local HEIGHT = 600
 local cupid = require("cupid")
 local time = 0
+local gametime = 30
 local currentlvl = 1
 local player = {x = 384, y= 284, w=64, h=64}
 local menu = {x=0, y=0, w=800, h=600}
@@ -11,6 +12,7 @@ local wallset1 = {
   {x=0, y=HEIGHT-40, w=WIDTH, h=40},
   {x=0, y=0, w=40, h=HEIGHT},
   {x=WIDTH-40, y=0, w=40, h=HEIGHT},
+  {x=150, y=0, w=30, h=HEIGHT / 2}
 }
 local levels = {
   wallset1,
@@ -54,6 +56,7 @@ function love.load()
   font = love.graphics.newFont(35)
   bigfont = love.graphics.newFont(48)
   biggestfont = love.graphics.newFont(60)
+  lilfont = love.graphics.newFont(15)
 
   images.player = cupid.sprite("sprites/Player.png")
   images.box = love.graphics.newImage("sprites/Box.png")
@@ -66,7 +69,13 @@ end
 function love.update(dt)
   cupid.update(dt)
   time = time + dt
-
+  if gametime > 0 and state ~= "title" then
+    gametime = gametime - dt
+    print(math.ceil(math.max(0, gametime)))
+    if gametime == 0 then
+      print("Done")
+    end
+  end
   if state == "play" then
     local dx = cupid.input.axis("left", "right") * speed * dt
     local dy = cupid.input.axis("up", "down") * speed * dt
@@ -102,6 +111,8 @@ function love.draw()
   else
     love.graphics.setColor(1, 1, 1)
     drawAnimated(images.player, player)
+    love.graphics.setFont(biggestfont)
+    love.graphics.printf(math.ceil(math.max(0, gametime)), 620, 35, 200, "center")
     love.graphics.setColor(0.25, 0.2, 0.35)
     for _, wall in ipairs(levels[currentlvl]) do
       love.graphics.rectangle("fill", wall.x, wall.y, wall.w, wall.h)
